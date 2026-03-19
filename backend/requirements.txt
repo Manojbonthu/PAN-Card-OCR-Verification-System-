@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+python-multipart
+psycopg2-binary
+sqlalchemy
+pillow
+paddlepaddle
+paddleocr
+python-dateutil

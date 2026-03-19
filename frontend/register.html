@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PAN Verify — Register</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0b0c10;
+    --surface: #13151c;
+    --border: #1e2130;
+    --accent: #f0c040;
+    --accent2: #4fd1c5;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --success: #34d399;
+    --error: #f87171;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 48px 16px;
+  }
+  .badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent2);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    opacity: 0.8;
+  }
+  h1 {
+    font-size: clamp(28px, 5vw, 44px);
+    font-weight: 800;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  h1 span { color: var(--accent2); }
+  .sub {
+    color: var(--muted);
+    font-size: 14px;
+    text-align: center;
+    margin-bottom: 48px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    width: 100%;
+    max-width: 480px;
+  }
+  .field { margin-bottom: 20px; }
+  label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 8px;
+  }
+  input {
+    width: 100%;
+    background: #0b0c10;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    outline: none;
+    transition: border-color .2s;
+  }
+  input:focus { border-color: var(--accent2); }
+  input.error-input { border-color: var(--error); }
+  input.success-input { border-color: var(--success); }
+  .hint { font-size: 11px; color: var(--muted); margin-top: 5px; font-family: 'DM Mono', monospace; }
+
+  .btn {
+    width: 100%; margin-top: 8px;
+    padding: 14px;
+    background: var(--accent2);
+    color: #0b0c10;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 1px;
+    border: none; border-radius: 10px; cursor: pointer;
+    transition: opacity .2s, transform .1s;
+  }
+  .btn:hover { opacity: .88; }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+
+  /* Result banner */
+  #result-banner {
+    display: none;
+    width: 100%;
+    max-width: 480px;
+    margin-top: 24px;
+    border-radius: 14px;
+    padding: 28px 32px;
+    animation: fadeUp .4s ease both;
+  }
+  #result-banner.success {
+    background: rgba(52,211,153,.08);
+    border: 1.5px solid var(--success);
+  }
+  #result-banner.fail {
+    background: rgba(248,113,113,.08);
+    border: 1.5px solid var(--error);
+  }
+  .banner-icon { font-size: 36px; margin-bottom: 12px; }
+  .banner-title {
+    font-size: 22px; font-weight: 800; margin-bottom: 6px;
+  }
+  .banner-title.success { color: var(--success); }
+  .banner-title.fail    { color: var(--error); }
+  .banner-sub { font-size: 14px; color: var(--muted); }
+
+  /* Mismatch detail */
+  .mismatch-list {
+    margin-top: 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+  }
+  .mismatch-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 0; color: var(--error);
+  }
+  .mismatch-item .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--error); flex-shrink: 0; }
+
+  .back-link {
+    display: inline-block; margin-top: 20px;
+    font-size: 13px; color: var(--muted);
+    text-decoration: none; font-family: 'DM Mono', monospace;
+  }
+  .back-link:hover { color: var(--accent); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .loader {
+    display: none; text-align: center; padding: 12px 0;
+    color: var(--muted); font-size: 13px;
+    font-family: 'DM Mono', monospace;
+  }
+  .spinner {
+    width: 24px; height: 24px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent2);
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    margin: 0 auto 8px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div class="badge">Step 2 of 2</div>
+<h1>Enter Your <span>Details</span></h1>
+<p class="sub">Must match exactly what's on your PAN card</p>
+
+<div class="card">
+  <div class="field">
+    <label for="firstName">First Name</label>
+    <input type="text" id="firstName" placeholder="e.g. Rajesh" autocomplete="given-name"/>
+  </div>
+  <div class="field">
+    <label for="lastName">Last Name</label>
+    <input type="text" id="lastName" placeholder="e.g. Kumar" autocomplete="family-name"/>
+  </div>
+  <div class="field">
+    <label for="dob">Date of Birth</label>
+    <input type="text" id="dob" placeholder="DD/MM/YYYY" maxlength="10"/>
+    <div class="hint">Format: DD/MM/YYYY — e.g. 15/08/1995</div>
+  </div>
+
+  <div class="loader" id="loader">
+    <div class="spinner"></div>
+    Verifying against PAN record...
+  </div>
+  <button class="btn" id="verifyBtn">Verify & Register →</button>
+</div>
+
+<div id="result-banner">
+  <div class="banner-icon" id="banner-icon"></div>
+  <div class="banner-title" id="banner-title"></div>
+  <div class="banner-sub"  id="banner-sub"></div>
+  <div class="mismatch-list" id="mismatch-list"></div>
+  <a href="index.html" class="back-link">← Upload a new PAN card</a>
+</div>
+
+<script>
+  const API = 'http://localhost:8000';
+
+  // Auto-format DOB as DD/MM/YYYY
+  const dobInput = document.getElementById('dob');
+  dobInput.addEventListener('input', () => {
+    let v = dobInput.value.replace(/\D/g, '');
+    if (v.length > 2) v = v.slice(0,2) + '/' + v.slice(2);
+    if (v.length > 5) v = v.slice(0,5) + '/' + v.slice(5);
+    dobInput.value = v.slice(0, 10);
+  });
+
+  document.getElementById('verifyBtn').addEventListener('click', async () => {
+    const recordId   = localStorage.getItem('pan_record_id');
+    const firstName  = document.getElementById('firstName').value.trim();
+    const lastName   = document.getElementById('lastName').value.trim();
+    const dob        = dobInput.value.trim();
+
+    if (!recordId) {
+      alert('No PAN scan session found. Please go back and upload your PAN card first.');
+      window.location.href = 'index.html';
+      return;
+    }
+    if (!firstName || !lastName || !dob) {
+      alert('Please fill in all fields.');
+      return;
+    }
+
+    document.getElementById('verifyBtn').disabled = true;
+    document.getElementById('loader').style.display = 'block';
+    document.getElementById('result-banner').style.display = 'none';
+
+    try {
+      const res = await fetch(`${API}/api/verify`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          record_id: parseInt(recordId),
+          first_name: firstName,
+          last_name: lastName,
+          date_of_birth: dob,
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'Verification failed');
+
+      showResult(data);
+
+    } catch (err) {
+      document.getElementById('result-banner').className = 'fail';
+      document.getElementById('banner-icon').textContent = '⚠️';
+      document.getElementById('banner-title').textContent = 'Error';
+      document.getElementById('banner-title').className = 'banner-title fail';
+      document.getElementById('banner-sub').textContent = err.message;
+      document.getElementById('mismatch-list').innerHTML = '';
+      document.getElementById('result-banner').style.display = 'block';
+    } finally {
+      document.getElementById('loader').style.display = 'none';
+      document.getElementById('verifyBtn').disabled = false;
+    }
+  });
+
+  function showResult(data) {
+    const banner = document.getElementById('result-banner');
+    const icon   = document.getElementById('banner-icon');
+    const title  = document.getElementById('banner-title');
+    const sub    = document.getElementById('banner-sub');
+    const list   = document.getElementById('mismatch-list');
+
+    // Reset input styling
+    ['firstName','lastName','dob'].forEach(id => {
+      document.getElementById(id).classList.remove('error-input','success-input');
+    });
+
+    if (data.success) {
+      banner.className = 'success';
+      icon.textContent = '✅';
+      title.textContent = 'Registration Successful!';
+      title.className = 'banner-title success';
+      sub.textContent  = 'Your details match the PAN card. You\'re all set.';
+      list.innerHTML   = '';
+      // Green all inputs
+      ['firstName','lastName','dob'].forEach(id => document.getElementById(id).classList.add('success-input'));
+    } else {
+      banner.className = 'fail';
+      icon.textContent = '❌';
+      title.textContent = 'Details Do Not Match';
+      title.className = 'banner-title fail';
+      sub.textContent  = 'The following fields don\'t match your PAN card:';
+
+      const fieldMap = { first_name: 'First Name', last_name: 'Last Name', date_of_birth: 'Date of Birth' };
+      const inputMap = { first_name: 'firstName', last_name: 'lastName', date_of_birth: 'dob' };
+
+      let html = '';
+      for (const [key, label] of Object.entries(fieldMap)) {
+        if (data.mismatches[key]) {
+          html += `<div class="mismatch-item"><div class="dot"></div>${label} doesn't match</div>`;
+          document.getElementById(inputMap[key]).classList.add('error-input');
+        } else {
+          document.getElementById(inputMap[key]).classList.add('success-input');
+        }
+      }
+      list.innerHTML = html;
+    }
+
+    banner.style.display = 'block';
+    banner.scrollIntoView({ behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>

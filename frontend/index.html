@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PAN Verify — Upload</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0b0c10;
+    --surface: #13151c;
+    --border: #1e2130;
+    --accent: #f0c040;
+    --accent2: #4fd1c5;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --success: #34d399;
+    --error: #f87171;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 48px 16px;
+  }
+  .badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    opacity: 0.8;
+  }
+  h1 {
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 800;
+    line-height: 1.1;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  h1 span { color: var(--accent); }
+  .sub {
+    color: var(--muted);
+    font-size: 14px;
+    text-align: center;
+    margin-bottom: 48px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    width: 100%;
+    max-width: 520px;
+  }
+  /* Upload zone */
+  .drop-zone {
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    padding: 40px 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+    position: relative;
+  }
+  .drop-zone:hover, .drop-zone.dragover {
+    border-color: var(--accent);
+    background: rgba(240,192,64,.04);
+  }
+  .drop-zone input[type=file] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+  }
+  .drop-icon { font-size: 36px; margin-bottom: 12px; }
+  .drop-zone p { color: var(--muted); font-size: 14px; }
+  .drop-zone strong { color: var(--accent); }
+
+  /* Preview */
+  #preview-wrap { margin-top: 16px; display: none; }
+  #preview-wrap img {
+    width: 100%; border-radius: 10px; border: 1px solid var(--border);
+  }
+
+  /* Button */
+  .btn {
+    width: 100%; margin-top: 20px;
+    padding: 14px;
+    background: var(--accent);
+    color: #0b0c10;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 1px;
+    border: none; border-radius: 10px; cursor: pointer;
+    transition: opacity .2s, transform .1s;
+  }
+  .btn:hover { opacity: .88; }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+
+  /* Loader */
+  .loader {
+    display: none; text-align: center; padding: 20px 0;
+    color: var(--muted); font-size: 14px;
+    font-family: 'DM Mono', monospace;
+  }
+  .spinner {
+    width: 28px; height: 28px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    margin: 0 auto 10px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Results */
+  #result-card {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 32px;
+    width: 100%;
+    max-width: 520px;
+    margin-top: 24px;
+    animation: fadeUp .4s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .result-title {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent2);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 20px;
+  }
+  .field-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .field-row:last-of-type { border-bottom: none; }
+  .field-label {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .field-value {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .raw-toggle {
+    font-size: 12px; color: var(--muted);
+    cursor: pointer; margin-top: 16px;
+    font-family: 'DM Mono', monospace;
+    text-decoration: underline;
+    display: inline-block;
+  }
+  #raw-lines {
+    display: none;
+    background: #0b0c10;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+  .proceed-btn {
+    width: 100%; margin-top: 24px;
+    padding: 14px;
+    background: transparent;
+    color: var(--accent2);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 1px;
+    border: 1.5px solid var(--accent2);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background .2s, color .2s;
+  }
+  .proceed-btn:hover { background: var(--accent2); color: #0b0c10; }
+
+  .error-msg {
+    background: rgba(248,113,113,.1);
+    border: 1px solid rgba(248,113,113,.3);
+    color: var(--error);
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    margin-top: 16px;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="badge">Step 1 of 2</div>
+<h1>Upload Your <span>PAN Card</span></h1>
+<p class="sub">We'll read your name and date of birth automatically</p>
+
+<div class="card">
+  <div class="drop-zone" id="dropZone">
+    <input type="file" id="fileInput" accept="image/*"/>
+    <div class="drop-icon">🪪</div>
+    <p><strong>Click to upload</strong> or drag & drop your PAN card image</p>
+    <p style="margin-top:6px;font-size:12px;">JPG, PNG, WEBP — max 10MB</p>
+  </div>
+  <div id="preview-wrap"><img id="preview" src="" alt="PAN preview"/></div>
+  <div class="error-msg" id="errorMsg"></div>
+  <button class="btn" id="scanBtn" disabled>Scan PAN Card →</button>
+  <div class="loader" id="loader">
+    <div class="spinner"></div>
+    Reading PAN card...
+  </div>
+</div>
+
+<div id="result-card">
+  <div class="result-title">✓ Extracted from PAN Card</div>
+  <div class="field-row">
+    <span class="field-label">First Name</span>
+    <span class="field-value" id="r-first">—</span>
+  </div>
+  <div class="field-row">
+    <span class="field-label">Last Name</span>
+    <span class="field-value" id="r-last">—</span>
+  </div>
+  <div class="field-row">
+    <span class="field-label">Date of Birth</span>
+    <span class="field-value" id="r-dob">—</span>
+  </div>
+  <div class="field-row">
+    <span class="field-label">PAN Number</span>
+    <span class="field-value" id="r-pan">—</span>
+  </div>
+  <span class="raw-toggle" onclick="toggleRaw()">▶ Show raw OCR lines</span>
+  <div id="raw-lines"></div>
+  <button class="proceed-btn" onclick="proceedToRegister()">Continue to Registration →</button>
+</div>
+
+<script>
+  const API = 'http://localhost:8000';
+  let recordId = null;
+
+  const fileInput = document.getElementById('fileInput');
+  const dropZone  = document.getElementById('dropZone');
+  const scanBtn   = document.getElementById('scanBtn');
+  const loader    = document.getElementById('loader');
+  const errorMsg  = document.getElementById('errorMsg');
+
+  // Drag & drop
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+    const f = e.dataTransfer.files[0];
+    if (f) handleFile(f);
+  });
+
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files[0]) handleFile(fileInput.files[0]);
+  });
+
+  function handleFile(file) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      document.getElementById('preview').src = e.target.result;
+      document.getElementById('preview-wrap').style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+    scanBtn.disabled = false;
+    hideError();
+    document.getElementById('result-card').style.display = 'none';
+  }
+
+  scanBtn.addEventListener('click', async () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+
+    scanBtn.disabled = true;
+    loader.style.display = 'block';
+    hideError();
+
+    const form = new FormData();
+    form.append('file', file);
+
+    try {
+      const res = await fetch(`${API}/api/scan-pan`, { method: 'POST', body: form });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'OCR failed');
+
+      recordId = data.record_id;
+      document.getElementById('r-first').textContent = data.first_name || '(not found)';
+      document.getElementById('r-last').textContent  = data.last_name  || '(not found)';
+      document.getElementById('r-dob').textContent   = data.date_of_birth || '(not found)';
+      document.getElementById('r-pan').textContent   = data.pan_number   || '(not found)';
+
+      const rawEl = document.getElementById('raw-lines');
+      rawEl.innerHTML = data.raw_lines.map(l => `<div>${l}</div>`).join('');
+
+      document.getElementById('result-card').style.display = 'block';
+      document.getElementById('result-card').scrollIntoView({ behavior: 'smooth' });
+
+    } catch (err) {
+      showError(err.message);
+    } finally {
+      loader.style.display = 'none';
+      scanBtn.disabled = false;
+    }
+  });
+
+  function toggleRaw() {
+    const el = document.getElementById('raw-lines');
+    const btn = document.querySelector('.raw-toggle');
+    const open = el.style.display === 'block';
+    el.style.display = open ? 'none' : 'block';
+    btn.textContent = open ? '▶ Show raw OCR lines' : '▼ Hide raw OCR lines';
+  }
+
+  function proceedToRegister() {
+    if (!recordId) return;
+    localStorage.setItem('pan_record_id', recordId);
+    window.location.href = 'register.html';
+  }
+
+  function showError(msg) { errorMsg.textContent = '⚠ ' + msg; errorMsg.style.display = 'block'; }
+  function hideError()    { errorMsg.style.display = 'none'; }
+</script>
+</body>
+</html>
